@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f4f7;
+            padding: 20px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .container {
+            background: #ffffff;
+            padding: 20px;
+            width: 400px;
+            margin: auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        table {
+            width: 90%;
+            margin: 30px auto;
+            border-collapse: collapse;
+            background-color: white;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .delete-btn {
+            color: red;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Employee Management System</h2>
+
+<div class="container">
+    <input type="text" id="name" placeholder="Employee Name">
+    <input type="text" id="department" placeholder="Department">
+    <input type="text" id="role" placeholder="Role">
+    <input type="number" id="salary" placeholder="Salary">
+    <button onclick="addEmployee()">Add Employee</button>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Role</th>
+            <th>Salary</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="employeeTable">
+    </tbody>
+</table>
+
+<script>
+    let employees = JSON.parse(localStorage.getItem("employees")) || [];
+
+    function addEmployee() {
+        let name = document.getElementById("name").value;
+        let department = document.getElementById("department").value;
+        let role = document.getElementById("role").value;
+        let salary = document.getElementById("salary").value;
+
+        if (name === "" || department === "" || role === "" || salary === "") {
+            alert("Please fill all fields");
+            return;
+        }
+
+        let employee = {
+            id: Date.now(),
+            name: name,
+            department: department,
+            role: role,
+            salary: salary
+        };
+
+        employees.push(employee);
+        localStorage.setItem("employees", JSON.stringify(employees));
+        displayEmployees();
+        clearForm();
+    }
+
+    function displayEmployees() {
+        let table = document.getElementById("employeeTable");
+        table.innerHTML = "";
+
+        employees.forEach((emp, index) => {
+            table.innerHTML += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${emp.name}</td>
+                    <td>${emp.department}</td>
+                    <td>${emp.role}</td>
+                    <td>${emp.salary}</td>
+                    <td><span class="delete-btn" onclick="deleteEmployee(${emp.id})">Delete</span></td>
+                </tr>
+            `;
+        });
+    }
+
+    function deleteEmployee(id) {
+        employees = employees.filter(emp => emp.id !== id);
+        localStorage.setItem("employees", JSON.stringify(employees));
+        displayEmployees();
+    }
+
+    function clearForm() {
+        document.getElementById("name").value = "";
+        document.getElementById("department").value = "";
+        document.getElementById("role").value = "";
+        document.getElementById("salary").value = "";
+    }
+
+    displayEmployees();
+</script>
+
+</body>
+</html>
